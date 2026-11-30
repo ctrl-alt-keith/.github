@@ -93,4 +93,11 @@ class DependabotConfigTest < Minitest::Test
 
     assert_invalid("github-actions update for directory / must run weekly") { config }
   end
+
+  def test_rejects_disabled_github_actions_version_updates
+    config = valid_config
+    config["updates"][0]["open-pull-requests-limit"] = 0
+
+    assert_invalid("github-actions update for directory / must allow version updates") { config }
+  end
 end
