@@ -156,7 +156,9 @@ def validate_make_check_job_order!(jobs)
           "jobs.#{job_name} needs an unconditional safe checkout before make check"
   end
 
-  unless prior_steps.any? { |step| markdownlint_install_step?(step) }
+  unless prior_steps.any? do |step|
+           (!step.key?("if") || step["if"] == true) && markdownlint_install_step?(step)
+         end
     raise WorkflowConfigError, "jobs.#{job_name} must install markdownlint-cli2 before make check"
   end
 
