@@ -66,6 +66,9 @@ def validate_config!(config)
   unless interval == "weekly"
     raise DependabotConfigError, "github-actions update for directory / must run weekly"
   end
+  if github_actions_updates.fetch(0)["open-pull-requests-limit"] == 0
+    raise DependabotConfigError, "github-actions update for directory / must allow version updates"
+  end
 end
 
 if $PROGRAM_NAME == __FILE__
