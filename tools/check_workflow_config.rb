@@ -204,6 +204,9 @@ def validate_workflow!(workflow)
   unless branches.is_a?(Array) && branches.include?("main")
     raise WorkflowConfigError, "push.branches must include main"
   end
+  if push.key?("paths") || push.key?("paths-ignore")
+    raise WorkflowConfigError, "push must run without path filters"
+  end
 
   if events.key?("pull_request_target")
     raise WorkflowConfigError, "must not use pull_request_target"
