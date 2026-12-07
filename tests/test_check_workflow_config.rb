@@ -317,6 +317,15 @@ class WorkflowConfigTest < Minitest::Test
     end
   end
 
+  def test_rejects_push_path_filters_that_skip_main_branch_checks
+    ["paths", "paths-ignore"].each do |filter|
+      workflow = valid_workflow
+      workflow["on"]["push"][filter] = ["docs/**"]
+
+      assert_invalid("push must run without path filters") { workflow }
+    end
+  end
+
   def test_rejects_missing_concurrency
     workflow = valid_workflow
     workflow.delete("concurrency")
