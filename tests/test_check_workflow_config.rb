@@ -396,6 +396,13 @@ class WorkflowConfigTest < Minitest::Test
     assert_invalid("last checkout before make check needs fetch-depth at least two") { workflow }
   end
 
+  def test_rejects_checkout_of_another_repository_before_make_check
+    workflow = valid_workflow
+    workflow["jobs"]["check"]["steps"][0]["with"]["repository"] = "someone/another-repo"
+
+    assert_invalid("must check out the current repository") { workflow }
+  end
+
   def test_rejects_checkout_with_non_mapping_options
     workflow = valid_workflow
     workflow["jobs"]["check"]["steps"][0]["with"] = []

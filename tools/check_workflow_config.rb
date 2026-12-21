@@ -149,6 +149,11 @@ def validate_make_check_job_order!(jobs)
           "jobs.#{job_name} every checkout before make check must disable persisted credentials"
   end
 
+  if prior_checkouts.any? { |step| step.fetch("with", {}).key?("repository") }
+    raise WorkflowConfigError,
+          "jobs.#{job_name} must check out the current repository before make check"
+  end
+
   unless prior_checkouts.any? do |step|
            (!step.key?("if") || step["if"] == true) && checkout_with_safe_history_and_credentials?(step)
          end
