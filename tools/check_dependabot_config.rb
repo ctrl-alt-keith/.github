@@ -52,6 +52,10 @@ def validate_config!(config)
     unless SUPPORTED_INTERVALS.include?(schedule["interval"])
       raise DependabotConfigError, "#{path}.schedule.interval is unsupported"
     end
+    if schedule["interval"] == "cron" &&
+       (!schedule["cronjob"].is_a?(String) || schedule["cronjob"].strip.empty?)
+      raise DependabotConfigError, "#{path}.schedule.cronjob is required for cron"
+    end
   end
 
   github_actions_updates = updates.select do |update|
