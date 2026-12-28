@@ -73,6 +73,28 @@ class DependabotConfigTest < Minitest::Test
     assert_invalid("updates[1].schedule.interval is unsupported") { config }
   end
 
+  def test_rejects_cron_interval_without_cronjob_on_a_later_update
+    config = valid_config
+    config["updates"] << {
+      "package-ecosystem" => "bundler",
+      "directory" => "/",
+      "schedule" => { "interval" => "cron" }
+    }
+
+    assert_invalid("updates[1].schedule.cronjob is required for cron") { config }
+  end
+
+  def test_accepts_cron_interval_with_cronjob_on_a_later_update
+    config = valid_config
+    config["updates"] << {
+      "package-ecosystem" => "bundler",
+      "directory" => "/",
+      "schedule" => { "interval" => "cron", "cronjob" => "0 9 * * 1" }
+    }
+
+    validate_config!(config)
+  end
+
   def test_rejects_missing_github_actions_root_update
     config = valid_config
     config["updates"][0]["directory"] = "/docs"
